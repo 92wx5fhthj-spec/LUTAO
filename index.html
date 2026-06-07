@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>하나로애드컴 | AI Creative Advertising Company</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Noto Sans KR", Arial, sans-serif;
+      background: #f8fbff;
+      color: #101828;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    .progress {
+      position: fixed; top: 0; left: 0; height: 4px; width: 0;
+      background: #1f5fbf; z-index: 9999;
+    }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(248,251,255,.84);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid #dbeafe;
+    }
+    .nav {
+      max-width: 1240px; margin: 0 auto; padding: 20px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: #1f5fbf; color: white;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 30px rgba(31,95,191,.22);
+      font-weight: 900;
+    }
+    .logo-title { font-size: 19px; font-weight: 900; letter-spacing: -.03em; }
+    .logo-sub { font-size: 11px; color: #667085; letter-spacing: .18em; text-transform: uppercase; margin-top: 2px; }
+    nav { display: flex; gap: 34px; color: #667085; font-size: 14px; }
+    nav a:hover { color: #1f5fbf; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 54px; padding: 0 28px; border-radius: 999px;
+      background: #1f5fbf; color: white; font-weight: 800;
+      border: none; cursor: pointer;
+      box-shadow: 0 12px 28px rgba(31,95,191,.18);
+      transition: .25s ease;
+    }
+    .btn:hover { transform: translateY(-2px); background: #174f9f; }
+    .btn.secondary {
+      background: white; color: #1f5fbf; border: 1px solid #bfdbfe;
+      box-shadow: none;
+    }
+    section { position: relative; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+    .hero {
+      min-height: 86vh; overflow: hidden;
+      padding: 96px 0 120px;
+    }
+    .hero::before {
+      content:""; position:absolute; top:-180px; right:-80px; width:560px; height:560px;
+      border-radius:50%; background:#dbeafe; filter: blur(32px);
+      animation: floatY 8s ease-in-out infinite;
+    }
+    .hero::after {
+      content:""; position:absolute; left:-150px; bottom:30px; width:440px; height:440px;
+      border-radius:50%; background:#cffafe; filter: blur(34px);
+      animation: floatY 9s ease-in-out infinite reverse;
+    }
+    .grid-bg {
+      position: absolute; inset: 0; opacity: .36;
+      background-image: linear-gradient(to right,#dbeafe 1px,transparent 1px),linear-gradient(to bottom,#dbeafe 1px,transparent 1px);
+      background-size: 72px 72px; pointer-events: none;
+    }
+    .hero-inner {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items:center; gap: 8px;
+      background: white; border: 1px solid #dbeafe;
+      color: #1f5fbf; border-radius: 999px;
+      padding: 9px 16px; font-size: 14px; font-weight: 700;
+      box-shadow: 0 8px 20px rgba(31,95,191,.05);
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0; font-size: clamp(56px, 8vw, 112px);
+      line-height: .95; letter-spacing: -.07em; font-weight: 950;
+    }
+    h1 span, .blue { color: #1f5fbf; }
+    .lead {
+      margin: 30px 0 0; max-width: 590px;
+      font-size: 20px; line-height: 1.75; color: #667085;
+    }
+    .actions { display:flex; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
+    .poster-stage { position: relative; height: 620px; }
+    .floating-poster {
+      position: absolute; width: 288px; height: 384px;
+      border-radius: 32px; background: white; border: 1px solid #dbeafe;
+      box-shadow: 0 28px 70px rgba(31,95,191,.18);
+      overflow:hidden; animation: posterFloat 5.5s ease-in-out infinite;
+    }
+    .floating-poster:nth-child(1) { left: 42px; top: 0; transform: rotate(-2deg); }
+    .floating-poster:nth-child(2) { right: 36px; top: 110px; transform: rotate(3deg); animation-delay: .8s; }
+    .poster-bar { height: 12px; background:#1f5fbf; }
+    .poster-content { padding: 26px; position: relative; z-index: 2; }
+    .poster-kicker { font-size: 11px; font-weight: 900; color:#1f5fbf; letter-spacing:.24em; margin-bottom: 50px; }
+    .poster-title { font-size: 34px; line-height: .95; font-weight: 950; letter-spacing: -.06em; }
+    .poster-sub { color:#667085; font-size: 14px; line-height: 1.65; margin-top: 18px; }
+    .poster-circle { position:absolute; right:-40px; bottom:-40px; width:145px; height:145px; border-radius:50%; background:#dbeafe; }
+    .flow-card {
+      position:absolute; left: 110px; bottom: 35px; width: 370px;
+      border-radius: 32px; background:#1f5fbf; color:white; padding: 34px;
+      box-shadow: 0 28px 70px rgba(31,95,191,.22);
+    }
+    .flow-card small { opacity:.72; letter-spacing:.24em; font-weight:900; }
+    .flow-card h3 { margin: 22px 0 24px; font-size: 32px; line-height: 1.1; letter-spacing: -.04em; }
+    .tags { display:flex; gap:8px; flex-wrap:wrap; }
+    .tag { padding: 7px 12px; border-radius:999px; background:rgba(255,255,255,.16); font-size:12px; }
+    .section-pad { padding: 96px 0; }
+    .white { background: white; border-top: 1px solid #dbeafe; border-bottom: 1px solid #dbeafe; }
+    .section-head {
+      display:grid; grid-template-columns: .9fr 1.1fr; gap:60px; align-items:start;
+      margin-bottom: 56px;
+    }
+    .label { color:#1f5fbf; font-weight:900; margin-bottom: 13px; letter-spacing:.02em; }
+    h2 {
+      margin:0; font-size: clamp(40px,5vw,70px);
+      line-height: 1.02; letter-spacing: -.06em; font-weight: 950;
+    }
+    .section-text { color:#667085; font-size: 18px; line-height: 1.8; }
+    .about-grid { display:grid; grid-template-columns:.9fr 1.1fr; gap:56px; align-items:start; }
+    .card-grid { display:grid; grid-template-columns: repeat(2,1fr); gap:20px; }
+    .info-card {
+      border-radius: 30px; border: 1px solid #dbeafe; background:#f8fbff;
+      padding: 30px; box-shadow: 0 10px 24px rgba(31,95,191,.04);
+      transition: .25s ease;
+    }
+    .info-card:hover { transform: translateY(-4px); box-shadow: 0 20px 45px rgba(31,95,191,.11); }
+    .icon { color:#1f5fbf; font-size: 28px; margin-bottom: 18px; }
+    .info-card h3 { margin:0 0 12px; font-size:22px; letter-spacing:-.04em; }
+    .info-card p { margin:0; color:#667085; line-height:1.75; font-size:14px; }
+    .identity-map {
+      min-height: 360px; border-radius: 38px; background:white; border:1px solid #dbeafe;
+      padding: 34px; position:relative; overflow:hidden; box-shadow: 0 12px 35px rgba(31,95,191,.05);
+    }
+    .identity-map::before { content:""; position:absolute; right:-70px; top:-70px; width:230px; height:230px; border-radius:50%; background:#dbeafe; }
+    .identity-grid { position:relative; display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+    .identity-word {
+      min-height:120px; border-radius:28px; border:1px solid #dbeafe;
+      padding:24px; display:flex; align-items:flex-end;
+      background:#f8fbff; font-size:20px; font-weight:950;
+    }
+    .identity-word.primary { background:#1f5fbf; color:white; }
+    .identity-items { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .identity-item { background:white; border:1px solid #dbeafe; border-radius:30px; padding:28px; box-shadow:0 8px 24px rgba(31,95,191,.04); }
+    .identity-item small { color:#1f5fbf; font-weight:950; letter-spacing:.2em; }
+    .identity-item h3 { margin:18px 0 14px; font-size:25px; line-height:1.1; letter-spacing:-.05em; }
+    .identity-item p { margin:0; color:#667085; font-size:14px; line-height:1.7; }
+    .work-grid { display:grid; grid-template-columns: repeat(12, 1fr); gap:24px; }
+    .work-card {
+      grid-column: span 4; border-radius: 36px; background:white; border:1px solid #dbeafe;
+      overflow:hidden; box-shadow: 0 8px 24px rgba(31,95,191,.04); transition:.3s ease;
+    }
+    .work-card.featured { grid-column: span 8; }
+    .work-card:hover { transform: translateY(-6px); box-shadow: 0 26px 60px rgba(31,95,191,.15); }
+    .work-visual { position:relative; height:320px; overflow:hidden; background:#dbeafe; }
+    .work-card.featured .work-visual { height:520px; }
+    .work-visual img {
+      position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+      filter: grayscale(8%) saturate(.82) brightness(.82);
+      transition:.65s ease;
+    }
+    .work-card:hover img { transform: scale(1.07); }
+    .work-visual::before {
+      content:""; position:absolute; inset:0; z-index:1;
+      background: rgba(31,95,191,.2); mix-blend-mode: multiply;
+    }
+    .work-visual::after {
+      content:""; position:absolute; inset:0; z-index:2;
+      background: linear-gradient(to top, rgba(7,21,43,.9), rgba(7,21,43,.28), rgba(255,255,255,.05));
+    }
+    .work-border { position:absolute; inset:20px; z-index:3; border:1px solid rgba(255,255,255,.45); border-radius:28px; pointer-events:none; }
+    .work-type {
+      position:absolute; left:24px; top:24px; z-index:4;
+      background:rgba(255,255,255,.18); backdrop-filter:blur(14px);
+      border:1px solid rgba(255,255,255,.28); color:white; border-radius:999px;
+      padding: 9px 15px; font-size: 11px; letter-spacing:.2em; font-weight:950;
+    }
+    .work-title-box {
+      position:absolute; left:20px; right:20px; bottom:20px; z-index:4;
+      background:rgba(255,255,255,.88); backdrop-filter: blur(16px);
+      border:1px solid rgba(255,255,255,.72);
+      border-radius: 24px; padding:20px; box-shadow: 0 18px 40px rgba(0,0,0,.12);
+    }
+    .work-title-box small { color:#1f5fbf; font-weight:950; letter-spacing:.2em; font-size:11px; }
+    .work-title-box h3 { margin:8px 0 0; color:#101828; font-size:26px; letter-spacing:-.05em; line-height:1.08; }
+    .work-card.featured .work-title-box h3 { font-size: clamp(36px,4vw,54px); }
+    .work-title-box p { color:#667085; line-height:1.7; margin:16px 0 0; max-width:610px; }
+    .work-body { padding:28px; }
+    .work-body p { margin:0; color:#667085; line-height:1.75; }
+    .view { margin-top:24px; color:#1f5fbf; font-size:14px; font-weight:900; display:flex; align-items:center; gap:6px; }
+    .experience-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:24px; margin: 20px 0 64px; }
+    .exp-card {
+      border-radius:36px; overflow:hidden; background:#f8fbff; border:1px solid #dbeafe;
+      box-shadow: 0 8px 24px rgba(31,95,191,.04); transition:.3s ease;
+    }
+    .exp-card:hover { transform: translateY(-6px); box-shadow:0 24px 55px rgba(31,95,191,.13); }
+    .exp-img { position:relative; height:290px; overflow:hidden; }
+    .exp-img img { width:100%; height:100%; object-fit:cover; filter:saturate(.86) brightness(.86); transition:.65s ease; }
+    .exp-card:hover img { transform: scale(1.07); }
+    .exp-img::before { content:""; position:absolute; inset:0; background:rgba(31,95,191,.20); mix-blend-mode:multiply; z-index:1; }
+    .exp-img::after { content:""; position:absolute; inset:0; z-index:2; background:linear-gradient(to top,rgba(7,21,43,.85),rgba(7,21,43,.24),transparent); }
+    .exp-label {
+      position:absolute; left:24px; top:24px; z-index:3; color:white; font-size:11px;
+      letter-spacing:.24em; font-weight:950; background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:9px 14px; backdrop-filter:blur(14px);
+    }
+    .exp-title {
+      position:absolute; left:24px; right:24px; bottom:24px; z-index:3;
+      background:rgba(255,255,255,.88); backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,.72); padding:20px; border-radius:25px;
+    }
+    .exp-title h3 { margin:0; font-size:26px; letter-spacing:-.05em; }
+    .exp-body { padding:28px; color:#667085; line-height:1.75; }
+    .service-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .process-grid { display:grid; grid-template-columns:.85fr 1.15fr; gap:60px; }
+    .steps { display:flex; flex-direction:column; gap:16px; }
+    .step {
+      display:grid; grid-template-columns:90px 1fr; gap:18px; align-items:center;
+      background:white; border:1px solid #dbeafe; border-radius:30px; padding:26px; box-shadow:0 8px 24px rgba(31,95,191,.04);
+    }
+    .step-num { font-size:44px; font-weight:950; color:rgba(31,95,191,.7); }
+    .step h3 { margin:0 0 8px; font-size:26px; letter-spacing:-.05em; }
+    .step p { margin:0; color:#667085; }
+    .brand-language {
+      border-radius:40px; background:#1f5fbf; color:white; padding:64px; position:relative; overflow:hidden;
+    }
+    .brand-language::before {
+      content:""; position:absolute; right:30px; top:30px; width:230px; height:230px;
+      border:1px solid rgba(255,255,255,.22); border-radius:50%;
+      animation: spin 28s linear infinite;
+    }
+    .brand-language::after { content:""; position:absolute; right:95px; bottom:35px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,.1); }
+    .brand-language .content { position:relative; z-index:2; max-width:760px; }
+    footer { background:#f8fbff; border-top:1px solid #dbeafe; padding:48px 0; }
+    .footer-inner { display:flex; justify-content:space-between; gap:40px; }
+    .footer-text { color:#667085; line-height:1.7; max-width:620px; }
+    .fade-up { opacity:0; transform:translateY(24px); transition:.7s ease; }
+    .fade-up.show { opacity:1; transform:translateY(0); }
+    @keyframes floatY { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(34px); } }
+    @keyframes posterFloat { 0%,100%{ margin-top:0; } 50%{ margin-top:-12px; } }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @media (max-width: 980px) {
+      nav, .nav .btn { display:none; }
+      .hero-inner, .about-grid, .section-head, .process-grid { grid-template-columns:1fr; }
+      .poster-stage { display:none; }
+      .identity-items, .service-grid { grid-template-columns:repeat(2,1fr); }
+      .experience-grid { grid-template-columns:1fr; }
+      .work-card, .work-card.featured { grid-column:span 12; }
+      .hero { min-height:auto; }
+    }
+    @media (max-width: 620px) {
+      .card-grid, .identity-grid, .identity-items, .service-grid { grid-template-columns:1fr; }
+      .footer-inner { flex-direction:column; }
+      .brand-language { padding:36px; }
+      .step { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+
+  <header>
+    <div class="nav">
+      <a class="logo" href="#">
+        <div class="mark">H</div>
+        <div>
+          <div class="logo-title">하나로애드컴</div>
+          <div class="logo-sub">Creative Advertising Company</div>
+        </div>
+      </a>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#identity">Identity</a>
+        <a href="#work">Work</a>
+        <a href="#service">Service</a>
+        <a href="#process">Process</a>
+      </nav>
+      <a class="btn" href="#contact">Contact</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="grid-bg"></div>
+      <div class="container hero-inner">
+        <div class="fade-up">
+          <div class="eyebrow">✦ AI 시대의 감각적인 광고 디자인 스튜디오</div>
+          <h1>Make<br>Brands<br><span>Memorable.</span></h1>
+          <p class="lead">하나로애드컴은 브랜드 전략, 광고 비주얼, AI 콘텐츠, 디지털 경험을 연결하여 사용자가 기억하는 브랜드 이미지를 만듭니다.</p>
+          <div class="actions">
+            <a class="btn" href="#work">Explore Work →</a>
+            <a class="btn secondary" href="#showreel">▶ Showreel</a>
+          </div>
+        </div>
+
+        <div class="poster-stage">
+          <div class="floating-poster">
+            <div class="poster-bar"></div>
+            <div class="poster-content">
+              <div class="poster-kicker">HANAROADCOM</div>
+              <div class="poster-title">AI Brand Experience</div>
+              <div class="poster-sub">광고를 넘어 브랜드가 느껴지는 디지털 경험으로.</div>
+            </div>
+            <div class="poster-circle"></div>
+          </div>
+          <div class="floating-poster">
+            <div class="poster-bar"></div>
+            <div class="poster-content">
+              <div class="poster-kicker">CREATIVE AI</div>
+              <div class="poster-title">Emotional Campaign</div>
+              <div class="poster-sub">기술보다 사람의 감정과 기억을 먼저 디자인합니다.</div>
+            </div>
+            <div class="poster-circle"></div>
+          </div>
+          <div class="flow-card">
+            <small>COMMUNICATION FLOW</small>
+            <h3>기업 ↔ 사용자 ↔ 콘텐츠 ↔ AI</h3>
+            <div class="tags"><span class="tag">Brand</span><span class="tag">UX</span><span class="tag">Film</span><span class="tag">SNS</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section-pad white">
+      <div class="container about-grid">
+        <div class="fade-up">
+          <div class="label">ABOUT HANAROADCOM</div>
+          <h2>전통 광고에서 미래 브랜드 경험으로</h2>
+          <p class="section-text">하나로애드컴은 기업 홍보물, 광고 디자인, 브랜드 콘텐츠를 제작해 온 광고 디자인 회사입니다. AI 시대에는 단순한 시각물 제작을 넘어 브랜드가 사용자와 만나는 모든 접점을 설계하는 크리에이티브 파트너로 확장합니다.</p>
+        </div>
+        <div class="card-grid">
+          <div class="info-card fade-up"><div class="icon">🏢</div><h3>Advertising Base</h3><p>오랜 광고 제작 경험을 바탕으로 기업의 메시지를 명확하게 전달합니다.</p></div>
+          <div class="info-card fade-up"><div class="icon">🧭</div><h3>Brand Direction</h3><p>브랜드가 어떤 이미지로 기억될지 전략적으로 설계합니다.</p></div>
+          <div class="info-card fade-up"><div class="icon">✦</div><h3>AI Creative</h3><p>AI를 활용해 더 빠르고 다양한 시각 방향을 탐색합니다.</p></div>
+          <div class="info-card fade-up"><div class="icon">▦</div><h3>Digital Expansion</h3><p>영상, SNS, 웹 경험까지 브랜드 표현을 확장합니다.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="identity" class="section-pad">
+      <div class="container">
+        <div class="section-head">
+          <div class="fade-up">
+            <div class="label">CORPORATE IDENTITY</div>
+            <h2>하나로애드컴이 보여주고 싶은 기업 이미지</h2>
+            <p class="section-text">하나로애드컴은 ‘기술을 앞세우는 회사’가 아니라, AI를 활용해 브랜드의 감정과 기억을 설계하는 광고 디자인 파트너로 인식되고자 합니다.</p>
+          </div>
+          <div class="identity-map fade-up">
+            <div class="label">BRAND IMAGE MAP</div>
+            <div class="identity-grid">
+              <div class="identity-word primary">Human-centered</div>
+              <div class="identity-word">Creative</div>
+              <div class="identity-word">AI-driven</div>
+              <div class="identity-word">Trustworthy</div>
+            </div>
+          </div>
+        </div>
+        <div class="identity-items">
+          <div class="identity-item fade-up"><small>Positioning</small><h3>AI Creative Advertising Company</h3><p>전통 광고 제작 경험에 AI 콘텐츠와 디지털 경험 디자인을 결합한 미래형 광고 디자인 회사</p></div>
+          <div class="identity-item fade-up"><small>Personality</small><h3>Warm · Smart · Reliable</h3><p>차갑고 기술적인 AI보다 사람 중심의 감성, 신뢰감, 전문성을 전달하는 브랜드 성격</p></div>
+          <div class="identity-item fade-up"><small>Visual Tone</small><h3>Blue Editorial System</h3><p>블루 계열 색감, 여백 중심 레이아웃, 에디토리얼 인포그래픽 감성을 결합한 시각 시스템</p></div>
+          <div class="identity-item fade-up"><small>Brand Promise</small><h3>Make Brands Memorable</h3><p>브랜드가 단순히 보이는 것을 넘어 사용자에게 느껴지고 오래 기억되도록 만드는 것</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" class="section-pad">
+      <div class="container">
+        <div class="section-head">
+          <div class="fade-up">
+            <div class="label">SELECTED WORK</div>
+            <h2>광고회사다운 작업물,<br>미래적인 표현 방식</h2>
+          </div>
+          <p class="section-text fade-up">차가운 기술보다 데이터 흐름, 감성, 연결성을 부드러운 시각 구조로 표현한 포트폴리오 영역입니다.</p>
+        </div>
+
+        <div class="work-grid">
+          <article class="work-card featured fade-up">
+            <div class="work-visual">
+              <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80" alt="Blue Wave Campaign">
+              <div class="work-border"></div><div class="work-type">BRAND CAMPAIGN</div>
+              <div class="work-title-box"><small>BRAND CAMPAIGN</small><h3>Blue Wave Campaign</h3><p>브랜드의 핵심 메시지를 키비주얼, SNS 콘텐츠, 모션 광고로 확장한 통합 캠페인.</p></div>
+            </div>
+          </article>
+          <article class="work-card fade-up">
+            <div class="work-visual">
+              <img src="https://images.unsplash.com/photo-1535223289827-42f1e9919769?auto=format&fit=crop&w=1200&q=80" alt="Future Motion Identity">
+              <div class="work-border"></div><div class="work-type">AI CONTENT FILM</div>
+              <div class="work-title-box"><small>AI CONTENT FILM</small><h3>Future Motion Identity</h3></div>
+            </div>
+            <div class="work-body"><p>AI 영상 생성과 모션그래픽을 결합한 영상 시리즈.</p><div class="view">View Project ›</div></div>
+          </article>
+          <article class="work-card fade-up">
+            <div class="work-visual">
+              <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80" alt="Interactive Brand Landing">
+              <div class="work-border"></div><div class="work-type">DIGITAL EXPERIENCE</div>
+              <div class="work-title-box"><small>DIGITAL EXPERIENCE</small><h3>Interactive Brand Landing</h3></div>
+            </div>
+            <div class="work-body"><p>광고를 본 사용자가 브랜드를 이해하고 행동하도록 설계한 웹 경험.</p><div class="view">View Project ›</div></div>
+          </article>
+          <article class="work-card fade-up">
+            <div class="work-visual">
+              <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80" alt="AI Editorial Infographic">
+              <div class="work-border"></div><div class="work-type">EDITORIAL DESIGN</div>
+              <div class="work-title-box"><small>EDITORIAL DESIGN</small><h3>AI Editorial Infographic</h3></div>
+            </div>
+            <div class="work-body"><p>데이터 흐름과 감성적 메시지를 결합한 에디토리얼 인포그래픽.</p><div class="view">View Project ›</div></div>
+          </article>
+          <article class="work-card fade-up">
+            <div class="work-visual">
+              <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=1200&q=80" alt="Social Visual System">
+              <div class="work-border"></div><div class="work-type">SNS CAMPAIGN</div>
+              <div class="work-title-box"><small>SNS CAMPAIGN</small><h3>Social Visual System</h3></div>
+            </div>
+            <div class="work-body"><p>SNS에서 빠르게 전파될 수 있도록 문장과 시각 시스템을 결합.</p><div class="view">View Project ›</div></div>
+          </article>
+          <article class="work-card fade-up">
+            <div class="work-visual">
+              <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80" alt="Future Logo System">
+              <div class="work-border"></div><div class="work-type">BRAND IDENTITY</div>
+              <div class="work-title-box"><small>BRAND IDENTITY</small><h3>Future Logo System</h3></div>
+            </div>
+            <div class="work-body"><p>AI 시대 광고회사의 미래감과 신뢰감을 표현하는 브랜드 시스템.</p><div class="view">View Project ›</div></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="service" class="section-pad white">
+      <div class="container">
+        <div class="section-head">
+          <div class="fade-up"><div class="label">SERVICE</div><h2>브랜드가 보이고,<br>느껴지고,<br>기억되도록</h2></div>
+          <p class="section-text fade-up">하나로애드컴은 단순히 보기 좋은 이미지를 만드는 것이 아니라, 브랜드가 사용자에게 어떻게 보이고, 어떤 감정으로 느껴지며, 어떤 이미지로 기억될지를 설계합니다.</p>
+        </div>
+        <div class="experience-grid">
+          <div class="exp-card fade-up"><div class="exp-img"><img src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=80"><div class="exp-label">SEE</div><div class="exp-title"><h3>브랜드가 보이고</h3></div></div><div class="exp-body">강렬한 광고 비주얼과 일관된 브랜드 시스템으로 브랜드의 존재감을 명확하게 드러냅니다.</div></div>
+          <div class="exp-card fade-up"><div class="exp-img"><img src="https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=1200&q=80"><div class="exp-label">FEEL</div><div class="exp-title"><h3>브랜드가 느껴지고</h3></div></div><div class="exp-body">사용자의 감정과 경험을 고려한 콘텐츠로 브랜드와 사람 사이의 정서적 연결을 만듭니다.</div></div>
+          <div class="exp-card fade-up"><div class="exp-img"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80"><div class="exp-label">REMEMBER</div><div class="exp-title"><h3>브랜드가 기억되도록</h3></div></div><div class="exp-body">반복 가능한 시각 언어와 스토리텔링을 통해 오래 기억되는 브랜드 이미지를 구축합니다.</div></div>
+        </div>
+        <div class="service-grid">
+          <div class="info-card fade-up"><div class="icon">✒</div><h3>Brand Identity</h3><p>로고, 색채, 타이포그래피, 그래픽 모티프를 통해 기억되는 브랜드 이미지를 설계합니다.</p></div>
+          <div class="info-card fade-up"><div class="icon">▣</div><h3>Advertising Visual</h3><p>포스터, 캠페인 KV, SNS 광고, 편집 디자인을 광고회사다운 완성도로 제작합니다.</p></div>
+          <div class="info-card fade-up"><div class="icon">▶</div><h3>Motion & AI Film</h3><p>AI 영상, 모션그래픽, 키네틱 타이포그래피로 짧고 강한 디지털 콘텐츠를 만듭니다.</p></div>
+          <div class="info-card fade-up"><div class="icon">⌁</div><h3>Digital UX</h3><p>브랜드 웹사이트와 랜딩페이지에서 사용자가 브랜드를 경험하는 흐름을 디자인합니다.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="process" class="section-pad">
+      <div class="container process-grid">
+        <div class="fade-up">
+          <div class="label">PROCESS</div>
+          <h2>From message to memory.</h2>
+          <p class="section-text">하나로애드컴은 AI를 과하게 드러내는 것이 아니라, 브랜드의 감정과 전달력을 강화하는 창의적 도구로 사용합니다.</p>
+        </div>
+        <div class="steps">
+          <div class="step fade-up"><div class="step-num">01</div><div><h3>Brand Listening</h3><p>기업의 이야기, 고객의 감정, 시장의 흐름을 분석합니다.</p></div></div>
+          <div class="step fade-up"><div class="step-num">02</div><div><h3>Creative Concept</h3><p>미래감각·정서감각·AI테크 감각을 바탕으로 방향을 설정합니다.</p></div></div>
+          <div class="step fade-up"><div class="step-num">03</div><div><h3>Visual System</h3><p>광고 비주얼, 영상, 웹, SNS까지 확장 가능한 디자인 시스템을 만듭니다.</p></div></div>
+          <div class="step fade-up"><div class="step-num">04</div><div><h3>Digital Spread</h3><p>콘텐츠가 온라인에서 자연스럽게 확산되고 기억되도록 운영합니다.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="showreel" class="section-pad white">
+      <div class="container">
+        <div class="brand-language">
+          <div class="content">
+            <div class="label" style="color:#dbeafe;">BRAND LANGUAGE</div>
+            <h2>Future Sense · Emotion Sense · AI Creative</h2>
+            <p class="section-text" style="color:#eff6ff;">짧고, 기억하기 쉽고, 감정적인 언어로 브랜드가 디지털 콘텐츠처럼 자연스럽게 전파되도록 만듭니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="container footer-inner">
+      <div>
+        <div class="logo-title">하나로애드컴</div>
+        <div class="logo-sub">AI Creative Advertising Company</div>
+      </div>
+      <div class="footer-text">브랜드 전략, 광고 비주얼, AI 콘텐츠, 디지털 경험을 연결하는 미래형 광고 디자인 파트너.</div>
+    </div>
+  </footer>
+
+  <script>
+    const progress = document.getElementById('progress');
+    const revealEls = document.querySelectorAll('.fade-up');
+
+    function onScroll() {
+      const max = document.body.scrollHeight - innerHeight;
+      progress.style.width = (scrollY / max * 100) + '%';
+
+      revealEls.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < innerHeight * 0.86) el.classList.add('show');
+      });
+    }
+    addEventListener('scroll', onScroll);
+    addEventListener('load', onScroll);
+  </script>
+</body>
+</html>
